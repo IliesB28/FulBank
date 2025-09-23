@@ -1,0 +1,7 @@
+ Pour l'UML
+faire une table de transaction
+pour depot-virement-rerait
+-> pour historique
+
+le client se connecte à son compte 
+-> héritage compte courant et epargne
