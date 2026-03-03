@@ -144,20 +144,36 @@ namespace fulbank.Forms
             {
                 using var brush = new LinearGradientBrush(
                     panelLeft.ClientRectangle,
-                    UITheme.PrimaryDark,
-                    Color.FromArgb(40, 53, 147),
+                    Color.FromArgb(235, 245, 255),
+                    Color.FromArgb(180, 210, 240),
                     LinearGradientMode.ForwardDiagonal);
                 e.Graphics.FillRectangle(brush, panelLeft.ClientRectangle);
             };
 
+            // Logo image — centré, grande taille
+            var logoImg = UITheme.GetLogo();
+            if (logoImg != null)
+            {
+                var picLogo = new PictureBox
+                {
+                    Image = logoImg,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Size = new Size(320, 180),
+                    Location = new Point(30, 120),
+                    BackColor = Color.Transparent,
+                };
+                this.panelLeft.Controls.Add(picLogo);
+            }
+
             this.lblBrand = new Label
             {
-                Text = "FULBANK",
+                Text = logoImg != null ? "" : "FULBANK",
                 Font = new Font("Segoe UI", 36F, FontStyle.Bold),
                 ForeColor = Color.White,
                 BackColor = Color.Transparent,
-                Location = new Point(50, 200),
+                Location = new Point(50, logoImg != null ? 290 : 200),
                 AutoSize = true,
+                Visible = logoImg == null,
             };
             this.panelLeft.Controls.Add(lblBrand);
 
@@ -165,9 +181,9 @@ namespace fulbank.Forms
             {
                 Text = "Votre banque numérique\nintelligente et sécurisée",
                 Font = new Font("Segoe UI", 12F),
-                ForeColor = UITheme.TextOnPrimaryMuted,
+                ForeColor = Color.FromArgb(60, 80, 120),
                 BackColor = Color.Transparent,
-                Location = new Point(50, 265),
+                Location = new Point(50, logoImg != null ? 295 : 265),
                 Size = new Size(280, 50),
             };
             this.panelLeft.Controls.Add(lblTagline);
@@ -176,9 +192,9 @@ namespace fulbank.Forms
             {
                 Text = "━━━━━━━━━━━━",
                 Font = new Font("Segoe UI", 10F),
-                ForeColor = Color.FromArgb(80, 255, 255, 255),
+                ForeColor = Color.FromArgb(80, 34, 67, 153),
                 BackColor = Color.Transparent,
-                Location = new Point(50, 330),
+                Location = new Point(50, 360),
                 AutoSize = true,
             };
             this.panelLeft.Controls.Add(lblDecor);
@@ -187,7 +203,7 @@ namespace fulbank.Forms
             {
                 Text = "v1.0 — © 2025 FULBANK",
                 Font = UITheme.FontSmall,
-                ForeColor = Color.FromArgb(100, 255, 255, 255),
+                ForeColor = Color.FromArgb(100, 34, 67, 153),
                 BackColor = Color.Transparent,
                 Location = new Point(50, 520),
                 AutoSize = true,

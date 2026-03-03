@@ -13,4 +13,8 @@
     <PackageReference Include="MySql.Data" Version="8.0.33" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\logo.png" Condition="Exists('Resources\logo.png')" />
+  </ItemGroup>
+
 </Project>

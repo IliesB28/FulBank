@@ -14,15 +14,22 @@ namespace fulbank.Helpers
         private static readonly HashSet<string> MotsInterdits = new(StringComparer.OrdinalIgnoreCase)
         {
             // Insultes courantes français
-            "merde", "putain", "connard", "connasse", "enculé", "enculer",
+            "merde", "putain", "puta", "connard", "connasse", "enculé", "enculer",
             "salaud", "salope", "batard", "bâtard", "nique", "niquer",
             "ntm", "fdp", "tg", "pd", "pute", "bordel",
             "couille", "bite", "chier", "foutre", "branleur",
             "abruti", "débile", "crétin", "idiot", "imbécile",
             "con", "cul", "fck", "fuck", "shit", "ass",
             "bitch", "damn", "dick", "wtf", "stfu",
-            // Termes haineux
+            // Insultes espagnol
+            "mierda",
+            // Termes haineux / discriminatoires
             "nazi", "terroriste", "jihad",
+            "negre", "negro", "négro", "nègre",
+            "nigga", "nigger", "niggers", "niggas",
+            "juif", "juifs", "feuj",
+            // Termes sensibles
+            "mort", "morts",
         };
 
         /// <summary>

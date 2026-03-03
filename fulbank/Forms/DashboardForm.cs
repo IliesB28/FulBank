@@ -31,7 +31,7 @@ namespace fulbank.Forms
         private Panel panelScrollable;
         private Panel cardComptes, cardCrypto, cardTransactions;
         private ListView listViewComptes, listViewCrypto, listViewTransactions;
-        private Button btnSupprimerHistorique, btnExportTransactions;
+        private Button btnSupprimerHistorique;
         private ContextMenuStrip ctxMenuComptes;
         private TextBox txtRechercheTransactions;
         private System.Windows.Forms.Timer? _autoRefreshTimer;
@@ -241,25 +241,25 @@ namespace fulbank.Forms
         private void btnVirement_Click(object? sender, EventArgs e)
         {
             new VirementForm().ShowDialog();
-            RefreshComptes(); RefreshTransactions();
+            RefreshAll();
         }
 
         private void btnDepot_Click(object? sender, EventArgs e)
         {
             new DepotRetraitForm(TypeTransaction.Depot).ShowDialog();
-            RefreshComptes(); RefreshTransactions();
+            RefreshAll();
         }
 
         private void btnRetrait_Click(object? sender, EventArgs e)
         {
             new DepotRetraitForm(TypeTransaction.Retrait).ShowDialog();
-            RefreshComptes(); RefreshTransactions();
+            RefreshAll();
         }
 
         private void btnNouveauCompte_Click(object? sender, EventArgs e)
         {
             new CreerCompteForm().ShowDialog();
-            RefreshComptes();
+            RefreshAll();
         }
 
         private void btnMesCartes_Click(object? sender, EventArgs e)
@@ -282,7 +282,7 @@ namespace fulbank.Forms
         private void btnEchangerCrypto_Click(object? sender, EventArgs e)
         {
             new EchangeCryptoForm().ShowDialog();
-            RefreshPortefeuilleCrypto(); RefreshTransactions();
+            RefreshAll();
         }
 
         private void btnCours_Click(object? sender, EventArgs e)
@@ -354,46 +354,7 @@ namespace fulbank.Forms
             RefreshTransactions();
         }
 
-        private void btnExportTransactions_Click(object? sender, EventArgs e)
-        {
-            if (_utilisateur == null) return;
-            var transactions = DataService.GetTransactionsUtilisateur(_utilisateur.Id);
-            if (transactions.Count == 0)
-            {
-                MessageBox.Show("Aucune transaction à exporter.", "Export", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
 
-            using var sfd = new SaveFileDialog
-            {
-                Title = "Exporter les transactions",
-                Filter = "Fichier CSV (*.csv)|*.csv|Fichier texte (*.txt)|*.txt",
-                FileName = $"fulbank_transactions_{DateTime.Now:yyyyMMdd}",
-                DefaultExt = "csv"
-            };
-
-            if (sfd.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    var lines = new System.Collections.Generic.List<string>
-                    {
-                        "Date;Type;Description;Montant;Devise;Statut"
-                    };
-                    foreach (var t in transactions)
-                    {
-                        lines.Add($"{t.DateTransaction:dd/MM/yyyy HH:mm:ss};{t.Type};{t.Description ?? ""};{t.Montant:F2};{t.Devise};{t.Statut}");
-                    }
-                    System.IO.File.WriteAllLines(sfd.FileName, lines, System.Text.Encoding.UTF8);
-                    MessageBox.Show($"✅ {transactions.Count} transaction(s) exportée(s) avec succès.\n\n{sfd.FileName}",
-                        "Export réussi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Erreur lors de l'export :\n{ex.Message}", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-        }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
@@ -528,26 +489,42 @@ namespace fulbank.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 70,
-                BackColor = UITheme.PrimaryDark,
+                BackColor = Color.FromArgb(235, 245, 255),
             };
             panelHeader.Paint += (s, e) =>
             {
                 using var brush = new LinearGradientBrush(
                     panelHeader.ClientRectangle,
-                    UITheme.PrimaryDark,
-                    UITheme.Primary,
+                    Color.FromArgb(235, 245, 255),
+                    Color.FromArgb(210, 230, 250),
                     LinearGradientMode.Horizontal);
                 e.Graphics.FillRectangle(brush, panelHeader.ClientRectangle);
             };
 
+            // Logo image
+            var logoImg = UITheme.GetLogo();
+            if (logoImg != null)
+            {
+                var picLogo = new PictureBox
+                {
+                    Image = logoImg,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Size = new Size(180, 52),
+                    Location = new Point(2, 9),
+                    BackColor = Color.Transparent,
+                };
+                panelHeader.Controls.Add(picLogo);
+            }
+
             this.lblLogo = new Label
             {
-                Text = "FULBANK",
+                Text = logoImg != null ? "" : "FULBANK",
                 Font = new Font("Segoe UI", 18F, FontStyle.Bold),
-                ForeColor = Color.White,
+                ForeColor = Color.FromArgb(26, 35, 126),
                 BackColor = Color.Transparent,
                 Location = new Point(20, 18),
                 AutoSize = true,
+                Visible = logoImg == null,
             };
             panelHeader.Controls.Add(lblLogo);
 
@@ -555,11 +532,11 @@ namespace fulbank.Forms
             {
                 Text = "Bienvenue",
                 Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold),
-                ForeColor = Color.White,
+                ForeColor = Color.FromArgb(26, 35, 126),
                 BackColor = Color.Transparent,
                 TextAlign = ContentAlignment.MiddleLeft,
                 AutoSize = true,
-                Location = new Point(180, 25),
+                Location = new Point(logoImg != null ? 190 : 180, 25),
             };
             panelHeader.Controls.Add(lblUserName);
 
@@ -567,7 +544,7 @@ namespace fulbank.Forms
             {
                 Text = "00:00:00",
                 Font = UITheme.FontClock,
-                ForeColor = Color.White,
+                ForeColor = Color.FromArgb(26, 35, 126),
                 BackColor = Color.Transparent,
                 AutoSize = true,
                 Location = new Point(0, 8),
@@ -578,7 +555,7 @@ namespace fulbank.Forms
             {
                 Text = "Date",
                 Font = UITheme.FontSmall,
-                ForeColor = UITheme.TextOnPrimaryMuted,
+                ForeColor = Color.FromArgb(80, 100, 150),
                 BackColor = Color.Transparent,
                 AutoSize = true,
                 Location = new Point(0, 40),
@@ -611,7 +588,7 @@ namespace fulbank.Forms
             {
                 Dock = DockStyle.Left,
                 Width = UITheme.SidebarWidth,
-                BackColor = UITheme.SidebarBg,
+                BackColor = Color.FromArgb(235, 245, 255),
             };
 
             // Titre sidebar
@@ -619,7 +596,7 @@ namespace fulbank.Forms
             {
                 Text = "  MENU PRINCIPAL",
                 Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(200, 210, 240),
+                ForeColor = Color.FromArgb(26, 35, 126),
                 BackColor = Color.Transparent,
                 Location = new Point(0, 15),
                 Size = new Size(UITheme.SidebarWidth, 22),
@@ -630,7 +607,7 @@ namespace fulbank.Forms
             // Séparateur visuel
             var sepLine1 = new Panel
             {
-                BackColor = Color.FromArgb(40, 255, 255, 255),
+                BackColor = Color.FromArgb(50, 26, 35, 126),
                 Location = new Point(20, 40),
                 Size = new Size(UITheme.SidebarWidth - 40, 1),
             };
@@ -641,7 +618,7 @@ namespace fulbank.Forms
             {
                 Text = "  BANQUE",
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(100, 255, 255, 255),
+                ForeColor = Color.FromArgb(80, 100, 150),
                 BackColor = Color.Transparent,
                 Location = new Point(0, 50),
                 Size = new Size(UITheme.SidebarWidth, 18),
@@ -659,7 +636,7 @@ namespace fulbank.Forms
             yBtn += 10;
             var sepLine2 = new Panel
             {
-                BackColor = Color.FromArgb(40, 255, 255, 255),
+                BackColor = Color.FromArgb(50, 26, 35, 126),
                 Location = new Point(20, yBtn),
                 Size = new Size(UITheme.SidebarWidth - 40, 1),
             };
@@ -670,7 +647,7 @@ namespace fulbank.Forms
             {
                 Text = "  CRYPTO",
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(100, 255, 255, 255),
+                ForeColor = Color.FromArgb(80, 100, 150),
                 BackColor = Color.Transparent,
                 Location = new Point(0, yBtn),
                 Size = new Size(UITheme.SidebarWidth, 18),
@@ -814,23 +791,7 @@ namespace fulbank.Forms
             btnSupprimerHistorique.Click += btnSupprimerHistorique_Click;
             cardTransactions.Controls.Add(btnSupprimerHistorique);
 
-            // Bouton exporter transactions CSV
-            this.btnExportTransactions = new Button
-            {
-                Text = "📥  Exporter CSV",
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(59, 130, 246),
-                ForeColor = Color.White,
-                Font = UITheme.FontButton,
-                Size = new Size(180, 36),
-                Location = new Point(250, 285),
-                Cursor = Cursors.Hand,
-            };
-            btnExportTransactions.FlatAppearance.BorderSize = 0;
-            btnExportTransactions.MouseEnter += (s, e) => btnExportTransactions.BackColor = Color.FromArgb(37, 99, 235);
-            btnExportTransactions.MouseLeave += (s, e) => btnExportTransactions.BackColor = Color.FromArgb(59, 130, 246);
-            btnExportTransactions.Click += btnExportTransactions_Click;
-            cardTransactions.Controls.Add(btnExportTransactions);
+
 
             panelScrollable.Controls.Add(cardTransactions);
 

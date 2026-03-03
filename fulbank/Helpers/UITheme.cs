@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace fulbank.Helpers
@@ -64,6 +65,28 @@ namespace fulbank.Helpers
         public static Font FontClock => new Font("Segoe UI", 16F, FontStyle.Bold);
         public static Font FontMega => new Font("Segoe UI", 28F, FontStyle.Bold);
         public static Font FontLabel => new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+
+        // ═══════════════════════════════════════════
+        //  LOGO
+        // ═══════════════════════════════════════════
+        private static Image? _logoCache;
+
+        /// <summary>
+        /// Charge le logo embarqué (Resources/logo.png). Retourne null si introuvable.
+        /// </summary>
+        public static Image? GetLogo()
+        {
+            if (_logoCache != null) return _logoCache;
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                var stream = asm.GetManifestResourceStream("fulbank.Resources.logo.png");
+                if (stream != null)
+                    _logoCache = Image.FromStream(stream);
+            }
+            catch { }
+            return _logoCache;
+        }
 
         // ═══════════════════════════════════════════
         //  DIMENSIONS
@@ -245,7 +268,7 @@ namespace fulbank.Helpers
                 Text = $"  {icon}   {text}",
                 TextAlign = ContentAlignment.MiddleLeft,
                 Font = FontSidebarItem,
-                ForeColor = TextOnPrimaryMuted,
+                ForeColor = Color.FromArgb(26, 35, 126),
                 BackColor = Color.Transparent,
                 FlatStyle = FlatStyle.Flat,
                 Location = new Point(0, yPosition),
@@ -254,8 +277,8 @@ namespace fulbank.Helpers
                 Padding = new Padding(16, 0, 0, 0),
             };
             btn.FlatAppearance.BorderSize = 0;
-            btn.FlatAppearance.MouseOverBackColor = PrimaryLight;
-            btn.FlatAppearance.MouseDownBackColor = PrimaryLight;
+            btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(200, 220, 245);
+            btn.FlatAppearance.MouseDownBackColor = Color.FromArgb(180, 210, 240);
             btn.Click += clickHandler;
             return btn;
         }
