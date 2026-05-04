@@ -32,7 +32,147 @@ Application Windows Forms en C# (.NET 8.0) pour la gestion de comptes bancaires 
 - **Design cohérent** : Couleurs FULBANK (#224399 bleu foncé, #80c2ec bleu clair)
 - **Formulaires intuitifs** pour chaque opération
 
-## 📋 Prérequis
+## � Diagramme de Cas d'Usage
+
+```mermaid
+graph LR
+Client["Client Bancaire"]
+Admin["Administrateur"]
+
+UC1["S'inscrire"]
+UC2["Se connecter"]
+UC3["Consulter solde total"]
+UC4["Voir tableau de bord"]
+UC5["Faire un virement"]
+UC6["Effectuer dépôt/retrait"]
+UC7["Voir historique transactions"]
+UC8["Consulter cours crypto"]
+UC9["Acheter crypto"]
+UC10["Vendre crypto"]
+UC11["Échanger crypto"]
+UC12["Gérer portefeuille crypto"]
+UC13["Commander carte bancaire"]
+UC14["Consulter bornes ATM"]
+UC15["Télécharger relevé"]
+
+UC16["Gérer cours de crypto"]
+UC17["Gérer utilisateurs"]
+UC18["Consulter rapports"]
+UC19["Gérer bornes ATM"]
+
+Client --> UC1
+Client --> UC2
+Client --> UC3
+Client --> UC4
+Client --> UC5
+Client --> UC6
+Client --> UC7
+Client --> UC8
+Client --> UC9
+Client --> UC10
+Client --> UC11
+Client --> UC12
+Client --> UC13
+Client --> UC14
+Client --> UC15
+
+UC16 --> Admin
+UC17 --> Admin
+UC18 --> Admin
+UC19 --> Admin
+
+UC4 -.-> UC3
+UC9 -.-> UC3
+UC10 -.-> UC3
+UC5 -.-> UC3
+UC6 -.-> UC3
+UC11 -.-> UC3
+```
+## 🗄️ Schéma UML de la Base de Données
+
+```mermaid
+classDiagram
+    class Utilisateurs {
+        -int Id [PK]
+        -string Nom
+        -string Prenom
+        -string Email [UNIQUE]
+        -string MotDePasse
+        -string Telephone
+        -datetime DateCreation
+        -datetime DerniereConnexion
+        -boolean EstActif
+    }
+
+    class CompteBancaires {
+        -int Id [PK]
+        -string IBAN [UNIQUE]
+        -string BIC
+        -int Type
+        -decimal Solde
+        -string Devise
+        -datetime DateOuverture
+        -boolean EstActif
+        -int UtilisateurId [FK]
+    }
+
+    class PortefeuillesCrypto {
+        -int Id [PK]
+        -decimal SoldeBTC
+        -decimal SoldeETH
+        -decimal SoldeUSDT
+        -decimal SoldeBNB
+        -datetime DateCreation
+        -datetime DerniereMiseAJour
+        -int UtilisateurId [FK UNIQUE]
+    }
+
+    class Transactions {
+        -int Id [PK]
+        -int Type
+        -decimal Montant
+        -string Devise
+        -datetime DateTransaction
+        -int Statut
+        -string Description
+        -string CompteSource
+        -string CompteDestination
+        -string CryptomonnaieSource
+        -string CryptomonnaieDestination
+        -decimal TauxChange
+        -int UtilisateurId [FK]
+        -int BorneId [FK]
+    }
+
+    class Bornes {
+        -int Id [PK]
+        -string Code [UNIQUE]
+        -string Localisation
+        -string Adresse
+        -boolean EstActive
+        -datetime DateInstallation
+        -datetime DerniereMaintenance
+    }
+
+    class Cours {
+        -int Id [PK]
+        -string Cryptomonnaie
+        -string DeviseReference
+        -decimal Taux
+        -datetime DateHeure
+        -decimal Volume24h
+        -decimal Variation24h
+    }
+
+    Utilisateurs "1" --> "*" CompteBancaires : "possède"
+    Utilisateurs "1" --> "1" PortefeuillesCrypto : "gère"
+    Utilisateurs "1" --> "*" Transactions : "effectue"
+    Bornes "1" --> "*" Transactions : "traite"
+    CompteBancaires "0..1" --> "*" Transactions : "accepte"
+    Cours "*" --> "*" Transactions : "définit taux"
+    Cours "*" --> "*" PortefeuillesCrypto : "value"
+```
+## �📋 Prérequis
 
 - **.NET 8.0 SDK** ou supérieur
 - **Visual Studio 2022** (recommandé) ou VS Code
