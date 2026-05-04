@@ -31,8 +31,9 @@ Application Windows Forms en C# (.NET 8.0) pour la gestion de comptes bancaires 
   - Horloge en temps réel
 - **Design cohérent** : Couleurs FULBANK (#224399 bleu foncé, #80c2ec bleu clair)
 - **Formulaires intuitifs** pour chaque opération
+- **Formulaires intuitifs** pour chaque opération
 
-## � Diagramme de Cas d'Usage
+## Diagramme de Cas d'Usage
 
 ```mermaid
 graph LR
@@ -172,7 +173,7 @@ classDiagram
     Cours "*" --> "*" Transactions : "définit taux"
     Cours "*" --> "*" PortefeuillesCrypto : "value"
 ```
-## �📋 Prérequis
+## 📋 Prérequis
 
 - **.NET 8.0 SDK** ou supérieur
 - **Visual Studio 2022** (recommandé) ou VS Code
